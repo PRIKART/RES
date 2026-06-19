@@ -9,7 +9,7 @@ const feedbackBox = document.getElementById('feedbackBox');
 const landingLayer = document.getElementById('landingLayer');
 const dashboardLayer = document.getElementById('dashboardLayer');
 
-// Dashboard DOM Elements Mapping
+// Dashboard UI Selectors Mapping
 const dashName = document.getElementById('dashName');
 const dashRole = document.getElementById('dashRole');
 const cardName = document.getElementById('cardName');
@@ -20,14 +20,14 @@ const cardPhone = document.getElementById('cardPhone');
 const cardClassRoll = document.getElementById('cardClassRoll');
 const cardPhoto = document.getElementById('cardPhoto');
 
-// Form Input Modifiers
+// Form Modifiers
 const updateProfileForm = document.getElementById('updateProfileForm');
 const inputParent = document.getElementById('inputParent');
 const inputPhone = document.getElementById('inputPhone');
 const inputPhotoUrl = document.getElementById('inputPhotoUrl');
 const logoutBtn = document.getElementById('logoutBtn');
 
-// Initialize Local Browser Database Schema if empty
+// Initialize Database Storage
 if (!localStorage.getItem('prikart_users')) {
     localStorage.setItem('prikart_users', JSON.stringify({ student: [], teacher: [], parent: [] }));
 }
@@ -50,7 +50,7 @@ if(tabLogin && tabRegister) {
     });
 }
 
-// Role Domains Click Router Links
+// Access Domain Roles Switcher Links
 document.querySelectorAll('.role-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.role-btn').forEach(b => {
@@ -70,14 +70,14 @@ function showFeedback(msg, isSuccess) {
 
 function clearFeedback() { if(feedbackBox) feedbackBox.classList.add('hidden'); }
 
-// Local Registration Storage Engine (Trim and Lowercase Patched)
+// Onboarding Data Save Core Logic
 if(registerForm) {
     registerForm.addEventListener('submit', (e) => {
         e.preventDefault();
         
         const fullName = document.getElementById('regName').value.trim();
         const parentName = document.getElementById('regParentName').value.trim();
-        const email = document.getElementById('regEmail').value.trim().toLowerCase(); // lowercase for perfect match
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
         const phone = document.getElementById('regPhone').value.trim();
         const className = document.getElementById('regClass').value.trim();
         const rollNo = document.getElementById('regRoll').value.trim();
@@ -85,42 +85,39 @@ if(registerForm) {
         const password = document.getElementById('regPassword').value;
 
         let db = JSON.parse(localStorage.getItem('prikart_users'));
-        
-        // checking duplicate using lowercase match
         const userExists = db[selectedRole].find(u => u.email.toLowerCase() === email);
 
         if (userExists) {
-            showFeedback("Registration Error: This email already holds a database node!", false);
+            showFeedback("Registration Error: Email allocation node busy!", false);
             return;
         }
 
         const uniqueUid = "PPS-" + Math.floor(10000 + Math.random() * 90000);
         
+        // Exact schema keys initialization
         db[selectedRole].push({ 
             fullName, parentName, email, phone, className, rollNo, photoUrl, password, uid: uniqueUid
         });
         
         localStorage.setItem('prikart_users', JSON.stringify(db));
-        showFeedback("Database Record Created! Switch to 'Secure Login' tab to authenticate.", true);
+        showFeedback("Database Record Committed! Switch to secure login tab now.", true);
         registerForm.reset();
     });
 }
 
-// Local Authentication Engine (FIXED CASE MATCHING)
+// Authentication Logic Engine 
 if(loginForm) {
     loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const email = document.getElementById('loginEmail').value.trim().toLowerCase(); // lowercase matching
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
         const password = document.getElementById('loginPassword').value;
 
         let db = JSON.parse(localStorage.getItem('prikart_users'));
-        
-        // CRITICAL FIX: Trim and lowercase strict comparison
         const user = db[selectedRole].find(u => u.email.toLowerCase() === email && u.password === password);
 
         if (user) {
             currentSessionUser = { role: selectedRole, email: email };
-            showFeedback("Access Granted! Fetching complete profile schema matrix...", true);
+            showFeedback("Access Approved! Loading workspace matrix nodes...", true);
             
             setTimeout(() => {
                 landingLayer.classList.add('hidden');
@@ -128,20 +125,20 @@ if(loginForm) {
                 renderDashboardView(user);
             }, 1000);
         } else {
-            showFeedback("Access Denied! Incorrect credentials or wrong system domain select.", false);
+            showFeedback("Access Denied! Credentials context mismatch.", false);
         }
     });
 }
 
-// RENDERING ENGINE FIXED
+// FIXED THE EXACT OBJECT VARIABLE INJECTION MAPPING
 function renderDashboardView(user) {
     if(!dashboardLayer) return;
     
-    // Safety fallback agar database key mismatch ho
-    dashName.innerText = (user.fullName || "User Name").toUpperCase();
-    cardName.innerText = (user.fullName || "User Name").toUpperCase();
-    dashRole.innerText = `${selectedRole.toUpperCase()} Workspace Context`;
-    cardRoleBadge.innerText = `${selectedRole.toUpperCase()} Domain Portal`;
+    // Inject variables completely matching array slots
+    dashName.innerText = (user.fullName || "USER NAME").toUpperCase();
+    cardName.innerText = (user.fullName || "USER NAME").toUpperCase();
+    dashRole.innerText = `${selectedRole.toUpperCase()} SECURE SESSION`;
+    cardRoleBadge.innerText = `${selectedRole.toUpperCase()} DOMAIN PASS`;
     
     cardUid.innerText = user.uid || "PPS-00000";
     cardParentName.innerText = user.parentName || "Not Configured";
@@ -154,7 +151,7 @@ function renderDashboardView(user) {
     inputPhotoUrl.value = user.photoUrl || "";
 }
 
-// Local Database Update Engine
+// Profile Records Live Mutation Storage Modifier
 if(updateProfileForm) {
     updateProfileForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -171,12 +168,11 @@ if(updateProfileForm) {
 
             localStorage.setItem('prikart_users', JSON.stringify(db));
             renderDashboardView(roleList[userIndex]);
-            alert("🔒 Database Record Overwritten and Saved Successfully!");
+            alert("🔒 Database Row Overwritten and Saved Successfully!");
         }
     });
 }
 
-// Logout Link Trigger
 if(logoutBtn) {
     logoutBtn.addEventListener('click', () => {
         currentSessionUser = null;
